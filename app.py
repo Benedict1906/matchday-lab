@@ -29,7 +29,7 @@ def trust(x):
  if n:st.write(f'The top pick was correct **{k} of {n} times ({k/n:.1%})**. This pools home, draw and away picks; it is not a team-specific win rate.')
  if n<30:st.warning('Fewer than 30 comparisons: too little evidence for a stable rate.')
  st.caption('Only dates before this fixture count. Past hit rates describe this sample, not a guarantee for this match.')
-t1,t2,t4,t3=st.tabs(['Matchweek Finder','Model Scorecard','Expected vs. Actual','Fixture Simulator'])
+t1,t2,t4,t3=st.tabs(['Matchweek Finder','Model Scorecard','Expected league points vs. Actual league points','Fixture Simulator'])
 with t1:
  st.subheader('Which match has a clear favorite, and which is a close call?');st.caption('2024/25 replay • Calendar weeks run Monday–Sunday, not official league rounds. No final scores in the finder.')
  club_filter=st.selectbox('Browse a club',['All clubs']+teams);pool=r if club_filter=='All clubs' else r[(r.home==club_filter)|(r.away==club_filter)];available=sorted(pool.week.unique());a,b=st.columns(2);wk=a.selectbox('Week starting',available,index=available.index(default_week) if default_week in available else 0,format_func=weekname);order=b.selectbox('Sort fixtures',['Strongest favorite','Closest call','Kickoff date']);q=pool[pool.week==wk].sort_values({'Strongest favorite':'confidence','Closest call':'gap','Kickoff date':'date'}[order],ascending=order!='Strongest favorite');st.caption('Strongest favorite = largest top probability. Closest call = smallest gap between the top two outcomes.')
