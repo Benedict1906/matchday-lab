@@ -1,0 +1,13 @@
+season,cohort,method,matches,correct,log_loss
+2022-23,Promoted: first five,Baseline,15,7,0.9328779532938711
+2022-23,Promoted: first five,Shrinking prior,15,7,0.9284653031961162
+2022-23,Established: early season,Baseline,35,18,1.006450977598006
+2022-23,Established: early season,Shrinking prior,35,18,1.006450977598006
+2023-24,Promoted: first five,Baseline,15,12,0.69633885857378
+2023-24,Promoted: first five,Shrinking prior,15,12,0.718306946477006
+2023-24,Established: early season,Baseline,36,20,0.9362390050834111
+2023-24,Established: early season,Shrinking prior,36,20,0.9362390050834111
+2024-25,Promoted: first five,Baseline,14,7,0.9786913573048094
+2024-25,Promoted: first five,Shrinking prior,14,7,0.9751558952939438
+2024-25,Established: early season,Baseline,36,23,0.910247520294911
+2024-25,Established: early season,Shrinking prior,36,23,0.910247520294911
