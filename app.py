@@ -10,6 +10,7 @@ r,g,meta=load();m=meta['model'];last=g.match_date.max();teams=sorted(set(r.home)
 st.markdown('''<div style="background:linear-gradient(105deg,#082c31,#12504c);color:white;border-radius:16px;padding:25px 32px;border-left:8px solid #96e8ae"><small style="letter-spacing:3px;color:#b0f0ca">FOOTBALL ANALYTICS &nbsp; / &nbsp; EPL</small><h1 style="color:white;margin:0;padding:6px 0">Matchday Lab</h1><span>Read the form. Make your pick. Reveal the result.</span></div>''',unsafe_allow_html=True)
 st.caption(f"Senior project • Emeka Olisa   |   Data through {last:%d %b %Y}   |   No betting odds used in training")
 st.write('**For Premier League fans who are new to forecasting:** choose a past match, compare the chances of each result, and make your own pick before revealing the score.')
+st.info('**Start here**\n\n1. In **Matchweek Finder**, choose a match and review the three probabilities.\n2. Make your pick under "Your pick", then switch on **Reveal match result** to compare it with the model and the real score.\n\nAnalyst? Open **Model Comparison** to test the full model against a simpler one.')
 with st.expander('New here? Football and forecast terms'):
  st.write('**Goals** decide a single match. **League points** accumulate across the season: a win earns 3, a draw earns 1 per team, and a loss earns 0. For example, 20 wins and 5 draws earn 65 league points—not 65 goals.')
  st.write('**Home** means the host club; **away** means the visitor. **Form** is recent results: W = win, D = draw, L = loss. **Top chance** is the largest of three probabilities, not a guarantee. A **percentage-point gap** measures the difference between probabilities: 45% minus 40% is 5 percentage points, not 5 league points.')
@@ -20,6 +21,7 @@ def bars(vals,h,a):
    st.metric(nm,f'{float(v):.1%}');st.markdown(f'<div style="background:#dee8e5;height:8px;border-radius:8px"><div style="background:{c};width:{100*v:.2f}%;height:8px;border-radius:8px"></div></div>',unsafe_allow_html=True)
 def form(s):return ' '.join({'W':'🟢 W','D':'⚪ D','L':'🔴 L'}[x] for x in s) or 'No prior games'
 from insights import enrich,club_points,comparable,goal_rates
+from compare import render_compare
 r=enrich(r);weeks=sorted(r.week.unique());default_week=weeks[min(14,len(weeks)-1)]
 def weekname(w):
  start=pd.Timestamp(w);return f'{start:%d %b} – {start+pd.Timedelta(days=6):%d %b %Y}'
@@ -29,7 +31,7 @@ def trust(x):
  if n:st.write(f'The top pick was correct **{k} of {n} times ({k/n:.1%})**. This pools home, draw and away picks; it is not a team-specific win rate.')
  if n<30:st.warning('Fewer than 30 comparisons: too little evidence for a stable rate.')
  st.caption('Only dates before this fixture count. Past hit rates describe this sample, not a guarantee for this match.')
-t1,t2,t4,t3=st.tabs(['Matchweek Finder','Model Scorecard','Expected league points vs. Actual league points','Fixture Simulator'])
+t1,t2,t4,t3,t5=st.tabs(['Matchweek Finder','Model Scorecard','Expected vs. Actual','Fixture Simulator','Model Comparison'])
 with t1:
  st.subheader('Which match has a clear favorite, and which is a close call?');st.caption('2024/25 replay • Calendar weeks run Monday–Sunday, not official league rounds. No final scores in the finder.')
  club_filter=st.selectbox('Browse a club',['All clubs']+teams);pool=r if club_filter=='All clubs' else r[(r.home==club_filter)|(r.away==club_filter)];available=sorted(pool.week.unique());a,b=st.columns(2);wk=a.selectbox('Week starting',available,index=available.index(default_week) if default_week in available else 0,format_func=weekname);order=b.selectbox('Sort fixtures',['Strongest favorite','Closest call','Kickoff date']);q=pool[pool.week==wk].sort_values({'Strongest favorite':'confidence','Closest call':'gap','Kickoff date':'date'}[order],ascending=order!='Strongest favorite');st.caption('Strongest favorite = largest top probability. Closest call = smallest gap between the top two outcomes.')
@@ -91,3 +93,5 @@ with t3:
  hist=History();
  for row in past.itertuples():hist.add(row)
  yr=day.year-int(day.month<7);feat,_=hist.fixture(h,away,day,f'{yr}-{str(yr+1)[-2:]}');bars(predict(m,pd.DataFrame([feat]))[0],h,away)
+with t5:
+ render_compare(r,LABELS,ROOT)
